@@ -6,7 +6,7 @@
 
 A forest is a graph with no cycles. An independent set is a set of vertices, no two of them joined by an edge. For a forest $F$, let $i_k$ be the number of independent sets with $k$ vertices, and let $\alpha$ be the size of the largest one.
 
-> For every finite forest and every $k$ with $1 \le k < \lfloor (2\alpha+1)/3 \rfloor$, is it true that $i_k^2 \ge i_{k-1}\, i_{k+1}$?
+> For every finite forest and every $k$ with $1 \le k < \lfloor (2\alpha+1)/3 \rfloor$, is it true that $i_k^2 \ge i_{k-1} i_{k+1}$?
 
 In words: over about the first two-thirds of the sequence, is the square of each count at least the product of its two neighbours? This property is called log-concavity.
 
