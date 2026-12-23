@@ -41,10 +41,11 @@ Every coin has the same bias: the chance that a free vertex is in the random set
 
 | Part of the problem | Share | Status |
 |---|---|---|
-| Coin bias 0.50 to 0.62, every forest | 15% | Claimed |
-| Coin bias 1/3 to 0.50 | 27% | In progress |
-| Coin bias below 1/3 | 57% | Open, except the cases below |
+| Coin bias below 1/5 | 38% | Open, except the cases below |
+| Coin bias 1/5 to 0.62, every forest | 61% | Claimed |
 | Coin bias above 0.62 | 1.3% | Open, and probably the hardest part |
+
+The shares flatter the first row. In trees this small, every rank with bias below 1/5 is one of $k = 1$ to $4$, which are covered by the cases below. Larger forests have many more ranks there, and most of the work left at that end is in them.
 
 Within the range of the question, two further sets of cases are also claimed: $k \le 4$ for every forest, and $k \ge 4$ when the forest has at least $3k\sqrt{k} + 6k$ vertices. These overlap with Levit's work. His preprint proves the inequality when the forest has at least $2k^2 - 4$ vertices, and it cites a companion preprint, which we have not seen, for the first twelve inequalities.
 
