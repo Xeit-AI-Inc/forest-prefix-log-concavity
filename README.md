@@ -1,6 +1,6 @@
 # Forest prefix log-concavity
 
-**Status, 22 December 2026: open.** We are trying to prove it. This page summarises what we have done and where the work stands.
+**Status, 25 December 2026: a complete proof is claimed, not established.** We have a full written argument and a derivation in the Lean proof assistant that relies on compiled computations. Nobody outside the project has read either, so we still treat the problem as open. This page summarises what we have done and where the work stands. The proofs are not posted here yet.
 
 ## The problem
 
@@ -31,30 +31,44 @@ Choose a random independent set, tuned so that its average size is exactly $k$. 
 - **width:** how much the number of free coins varies;
 - **vacancy:** how often there are almost no free coins.
 
-The plan is to bound these three for every forest and, separately, to prove a statement about coin flips that says how much of each is allowed. So far we claim both only for the middle range in the table below.
+The claimed argument gives bounds on these three for every forest and, separately, a statement about coin flips that says how much of each is allowed. The inequality for a forest is not deduced from the inequality for smaller forests.
 
 ## Where it stands
 
-"Claimed" means that we have a written argument, checked by AI agents only. No person has checked it, and the full argument has not been checked in a proof assistant. The proofs are not posted here yet.
+**What we claim.** For every finite forest and every $k$ in the range of the question, $i_k^2 \ge i_{k-1} i_{k+1}$, with strict inequality when $k \ge 6$.
 
-Every coin has the same bias: the chance that a free vertex is in the random set. For a given forest, the bias rises with $k$. Shares are of all the ranks in question, over all trees with 4 to 20 vertices.
+"Claimed" means that we have a complete written argument, written and checked by AI agents only. No person outside the project has read it.
 
-| Part of the problem | Share | Status |
-|---|---|---|
-| Coin bias below 1/5 | 38% | Open, except the cases below |
-| Coin bias 1/5 to 0.62, every forest | 61% | Claimed |
-| Coin bias above 0.62 | 1.3% | Open, and probably the hardest part |
+Every coin has the same bias: the chance that a free vertex is in the random set. For a given forest, the bias rises with $k$. The argument splits into cases, and the first that applies is used:
 
-The shares flatter the first row. In trees this small, every rank with bias below 1/5 is one of $k = 1$ to $4$, which are covered by the cases below. Larger forests have many more ranks there, and most of the work left at that end is in them.
+| Case | How the argument treats it |
+|---|---|
+| $k = 1$ to $5$ | Direct counting for $k = 1, 2$. For $k = 3, 4, 5$, a computer check of all forests with up to 18 vertices and a counting inequality for larger ones |
+| No component has more than two vertices | Newton's inequalities |
+| The forest is large compared with $k$ | A counting inequality |
+| Coin bias below 1/5 | The coin method, with computer-checked tables |
+| Coin bias from 1/5 to about 0.73 | The coin method, with larger tables |
+| Coin bias above that | Does not occur in the range of the question |
 
-Within the range of the question, two further sets of cases are also claimed: $k \le 4$ for every forest, and $k \ge 4$ when the forest has at least $3k\sqrt{k} + 6k$ vertices. These overlap with Levit's work. His preprint proves the inequality when the forest has at least $2k^2 - 4$ vertices, and it cites a companion preprint, which we have not seen, for the first twelve inequalities.
+**The computations.** The argument relies on eleven computations. Eight each have two separately written programs. Of the other three, the largest has a second program, written without sight of the first; its margins are small (about $2 \cdot 10^{-5}$ at the tightest point, a floating-point figure). Another has a second program that works in floating point with a safety margin. The third has one program only. All programs ran on one computer.
 
-**Computer checks.** We found no counterexample among all trees with up to 23 vertices, all forests with up to 20 vertices, and 6,189 test trees with up to 2,500 vertices. Earlier published computations already cover all trees with up to 25 vertices. This is evidence, not proof.
+**Lean.** We also have a derivation of the statement in Lean 4 with Mathlib, written and checked by AI agents inside the project like the rest. The Lean project has 834 files. The derivation has no step left open, but it is not a full formal verification. Lean's kernel checked it except for 1,402 finite computations, which were run as compiled code (`native_decide`); for those Lean's compiler has to be trusted as well. In several places it goes a different way from the written argument, with data of its own, so it does not check all of the eleven computations above. An AI reviewer inside the project that had not seen our Lean statement wrote Levit's question in Lean from the paper, and Lean confirms that our statement implies it. Nobody outside the project has read the Lean files.
+
+**What is missing.**
+
+- A reader outside the project. Nothing replaces this.
+- A run of the computations on a second computer.
+- A check of the 1,402 computations that does not depend on compiled code.
+
+**Computer checks of the statement itself.** We found no counterexample among all trees with up to 23 vertices, all forests with up to 20 vertices, and 6,189 test trees with up to 2,500 vertices. Earlier published computations already cover all trees with up to 25 vertices. This is evidence, not proof.
+
+**Overlap with Levit's work.** His preprint contains a proof of the inequality when the forest has at least $2k^2 - 4$ vertices, and it cites a companion preprint, which we have not seen, for the first twelve inequalities.
 
 ## Credit
 
 - **The problem** is due to Vadim E. Levit.
-- **The method** builds on work on a related question: whether these sequences always rise and then fall. T. Zhang and W. Li announced a proof ([doi:10.5281/zenodo.22999166](https://doi.org/10.5281/zenodo.22999166)), and W. Li, K. Vallier and T. Zhang a second one ([arXiv:2610.07943](https://arxiv.org/abs/2610.07943)). The coin-flip reduction, the choice of the fixed independent set and the idea of bounding these three quantities are due to Zhang and Li. The second paper develops them further. We are adapting them to a different inequality.
+- **The method** builds on work on a related question: whether these sequences always rise and then fall. T. Zhang and W. Li announced a proof ([doi:10.5281/zenodo.22999166](https://doi.org/10.5281/zenodo.22999166)), and W. Li, K. Vallier and T. Zhang a second one ([arXiv:2610.07943](https://arxiv.org/abs/2610.07943)). The coin-flip reduction, the choice of the fixed independent set and the idea of bounding these three quantities are due to Zhang and Li. The second paper develops them further. We also use specific steps from it (a variance identity, a product bound for the free vertices, a way of grouping a vertex's children, and the induction behind the width bound), and from the first paper the way the coin-flip kernel is bounded from below. We adapt all of this to a different inequality, and we claim no priority over these authors for any of the method's techniques.
+- **Counting the ways to extend an independent set** is a known method, used for example by E. X. Fang, J. Lu, E. Nevo, Y. Yao and H. Zheng ([arXiv:2609.20961](https://arxiv.org/abs/2609.20961)) and in Levit's preprint.
 
 The authors named above have not reviewed or endorsed this work. Any errors are ours.
 
