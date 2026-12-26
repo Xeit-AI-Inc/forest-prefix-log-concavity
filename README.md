@@ -37,7 +37,9 @@ The claimed argument gives bounds on these three for every forest and, separatel
 
 **What we claim.** For every finite forest and every $k$ in the range of the question, $i_k^2 \ge i_{k-1} i_{k+1}$, with strict inequality when $k \ge 6$.
 
-"Claimed" means that we have a complete written argument, written and checked by AI agents only. No person outside the project has read it.
+"Claimed" means that we have a complete written argument. The reviews so far are internal AI reviews. We have no report from an outside mathematical reader.
+
+**Review update, 25 December 2026.** A second AI system found errors in the written explanation of two numerical boundaries and a calculus step. It found no counterexample to the proposed inequality. The separate program for the largest calculation passed all 170 parts again on the same machine. That repeat does not replace an independent check on another computer.
 
 Every coin has the same bias: the chance that a free vertex is in the random set. For a given forest, the bias rises with $k$. The argument splits into cases, and the first that applies is used:
 
@@ -52,12 +54,15 @@ Every coin has the same bias: the chance that a free vertex is in the random set
 
 **The computations.** The argument relies on eleven computations. Eight each have two separately written programs. Of the other three, the largest has a second program, written without sight of the first; its margins are small (about $2 \cdot 10^{-5}$ at the tightest point, a floating-point figure). Another has a second program that works in floating point with a safety margin. The third has one program only. All programs ran on one computer.
 
-**Lean.** We also have a derivation of the statement in Lean 4 with Mathlib, written and checked by AI agents inside the project like the rest. The Lean project has 834 files. The derivation has no step left open, but it is not a full formal verification. Lean's kernel checked it except for 1,402 finite computations, which were run as compiled code (`native_decide`); for those Lean's compiler has to be trusted as well. In several places it goes a different way from the written argument, with data of its own, so it does not check all of the eleven computations above. An AI reviewer inside the project that had not seen our Lean statement wrote Levit's question in Lean from the paper, and Lean confirms that our statement implies it. Nobody outside the project has read the Lean files.
+**Lean.** The Lean 4 derivation uses Mathlib. An internal reviewer independently translated Problem 6.3 into Lean, and our statement implies that translation. A second check traced the final argument and found no unfinished proof among its dependencies. It did find 1,402 computations made by compiled code (`native_decide`), in addition to the three standard axioms. Replaying the declarations in Lean's kernel did not repeat those computations. We still have to trust the compiler and runtime for their answers.
+
+In particular, for two bounds the Lean argument uses different data from the written argument. The two routes address the same conclusions, but checking one does not check the other's numerical tables.
 
 **What is missing.**
 
 - A reader outside the project. Nothing replaces this.
 - A run of the computations on a second computer.
+- An independent program covering the full low-bias vacancy check.
 - A check of the 1,402 computations that does not depend on compiled code.
 
 **Computer checks of the statement itself.** We found no counterexample among all trees with up to 23 vertices, all forests with up to 20 vertices, and 6,189 test trees with up to 2,500 vertices. Earlier published computations already cover all trees with up to 25 vertices. This is evidence, not proof.
