@@ -40,7 +40,7 @@ The claimed argument gives bounds on these three for every forest and, separatel
 
 "Claimed" means that we have a complete written argument and a formal version that Lean accepts. All reviews so far are internal and were done by AI systems. They found mistakes in the written explanation along the way, which we repaired, and no counterexample.
 
-**The cases.** The first case that applies is used. The "noise" of the coins is the average variance of the number of heads.
+**The cases.** Try the first three cases in order. For the remaining forests, split according to the noise. The "noise" of the coins is the average variance of the number of heads.
 
 | Case | How the argument treats it |
 |---|---|
@@ -48,13 +48,15 @@ The claimed argument gives bounds on these three for every forest and, separatel
 | No component has more than two vertices | A lemma on products of log-concave sequences |
 | The forest is large compared with $k$ | A counting inequality |
 | The noise is at least 40 | The coin method, with one general estimate |
-| The noise is below 40 | The coin method, with a table of 247 rows |
+| The noise is below 40 | The coin method, with a table of 225 rows |
 
 The chance that a free vertex is in the random set stays below 0.74 throughout the range of the question.
 
 **Lean.** The Lean 4 project uses Mathlib and states the result with Mathlib's own definitions. The theorem has no extra hypotheses, and it depends only on the axioms `propext`, `Classical.choice` and `Quot.sound`. An earlier version relied on 1,402 computations by compiled code (`native_decide`). The current one has none: every computation is checked by Lean's kernel.
 
-We compiled the whole project again from an empty folder. A separate checker, nanoda, then accepted all 81,178 theorems that the result depends on, including those from Mathlib. It checked them in parts that together cover the whole proof.
+**What became simpler.** The small-noise table went from 247 rows to 225. A separate calculation in the size bound went from 315 boxes to 22 rectangles. The key was noticing that only two of the three variables enter the logarithms. The third can be handled over its entire range by checking the sign of a cubic. Lean checked this replacement inside the proof of the same strict inequality. It reduces the subdivision, not the measured checking time.
+
+**Which version was checked twice?** The earlier 247-row version was rebuilt from an empty folder. A separate checker, NanoDa, accepted all 81,178 theorems in its dependency chain, including those from Mathlib, in parts covering the whole proof. The 225-row version with the new size argument passed an incremental Lean build and a check against the same statements. It has not had that separate NanoDa check.
 
 **What is missing.**
 
