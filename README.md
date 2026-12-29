@@ -1,6 +1,6 @@
 # Forest prefix log-concavity
 
-**Status, 25 December 2026: a complete proof is claimed, not established.** We have a full written argument and a derivation in the Lean proof assistant that relies on compiled computations. Nobody outside the project has read either, so we still treat the problem as open. This page summarises what we have done and where the work stands. The proofs are not posted here yet.
+**Status, 29 December 2026: a complete proof is claimed, not established.** We have a full written argument, and the Lean proof assistant has verified a formal version of it using only Lean's three standard axioms. No mathematician outside the project has read the proof, so we still treat the problem as open. This page summarises what we have done and where the work stands. The proof is not posted here yet.
 
 ## The problem
 
@@ -19,6 +19,7 @@ The question is Problem 6.3 in V. E. Levit, *Barrier Log-Concavity of Large Fore
 ## Why it matters
 
 - It is an open question from a recent preprint, with a short, clean statement.
+- A yes with strict inequality would also show that $i_k^2 > i_{k-1} i_{k+1}$ whenever $i_{k+1} > i_k$, in every forest. Levit's preprint proves this for all sufficiently large forests.
 - It describes the shape of the sequence, not only whether it rises and then falls.
 - Levit's preprint reports a proof for all sufficiently large forests, without an explicit size. A complete answer has to cover every forest.
 - Together with the Levit and Mandrescu result, a proof would give another route to unimodality: the sequence of every forest rises to a peak and then falls. Proofs of that have already been announced (see Credit).
@@ -35,35 +36,31 @@ The claimed argument gives bounds on these three for every forest and, separatel
 
 ## Where it stands
 
-**What we claim.** For every finite forest and every $k$ in the range of the question, $i_k^2 \ge i_{k-1} i_{k+1}$, with strict inequality when $k \ge 6$.
+**What we claim.** For every finite forest and every $k$ in the range of the question, $i_k^2 > i_{k-1} i_{k+1}$. The answer to the question would be yes, with strict inequality.
 
-"Claimed" means that we have a complete written argument. The reviews so far are internal AI reviews. We have no report from an outside mathematical reader.
+"Claimed" means that we have a complete written argument and a formal version that Lean accepts. All reviews so far are internal and were done by AI systems. They found mistakes in the written explanation along the way, which we repaired, and no counterexample.
 
-**Review update, 25 December 2026.** A second AI system found errors in the written explanation of two numerical boundaries and a calculus step. It found no counterexample to the proposed inequality. The separate program for the largest calculation passed all 170 parts again on the same machine. That repeat does not replace an independent check on another computer.
-
-Every coin has the same bias: the chance that a free vertex is in the random set. For a given forest, the bias rises with $k$. The argument splits into cases, and the first that applies is used:
+**The cases.** The first case that applies is used. The "noise" of the coins is the average variance of the number of heads.
 
 | Case | How the argument treats it |
 |---|---|
 | $k = 1$ to $5$ | Direct counting for $k = 1, 2$. For $k = 3, 4, 5$, a computer check of all forests with up to 18 vertices and a counting inequality for larger ones |
-| No component has more than two vertices | Newton's inequalities |
+| No component has more than two vertices | A lemma on products of log-concave sequences |
 | The forest is large compared with $k$ | A counting inequality |
-| Coin bias below 1/5 | The coin method, with computer-checked tables |
-| Coin bias from 1/5 to about 0.73 | The coin method, with larger tables |
-| Coin bias above that | Does not occur in the range of the question |
+| The noise is at least 40 | The coin method, with one general estimate |
+| The noise is below 40 | The coin method, with a table of 247 rows |
 
-**The computations.** The argument relies on eleven computations. Eight each have two separately written programs. Of the other three, the largest has a second program, written without sight of the first; its margins are small (about $2 \cdot 10^{-5}$ at the tightest point, a floating-point figure). Another has a second program that works in floating point with a safety margin. The third has one program only. All programs ran on one computer.
+The chance that a free vertex is in the random set stays below 0.74 throughout the range of the question.
 
-**Lean.** The Lean 4 derivation uses Mathlib. An internal reviewer independently translated Problem 6.3 into Lean, and our statement implies that translation. A second check traced the final argument and found no unfinished proof among its dependencies. It did find 1,402 computations made by compiled code (`native_decide`), in addition to the three standard axioms. Replaying the declarations in Lean's kernel did not repeat those computations. We still have to trust the compiler and runtime for their answers.
+**Lean.** The Lean 4 project uses Mathlib and states the result with Mathlib's own definitions. The theorem has no extra hypotheses, and it depends only on the axioms `propext`, `Classical.choice` and `Quot.sound`. An earlier version relied on 1,402 computations by compiled code (`native_decide`). The current one has none: every computation is checked by Lean's kernel.
 
-In particular, for two bounds the Lean argument uses different data from the written argument. The two routes address the same conclusions, but checking one does not check the other's numerical tables.
+We compiled the whole project again from an empty folder. A separate checker, nanoda, then accepted all 81,178 theorems that the result depends on, including those from Mathlib. It checked them in parts that together cover the whole proof.
 
 **What is missing.**
 
-- A reader outside the project. Nothing replaces this.
-- A run of the computations on a second computer.
-- An independent program covering the full low-bias vacancy check.
-- A check of the 1,402 computations that does not depend on compiled code.
+- A reader outside the project. Nothing replaces this. Lean checks that the formal proof is correct. A person still has to judge whether the formal statement says what it should, and whether the written argument is clear and sound.
+- A run of the checks on a second computer. So far they have all run on one.
+- A shorter, clearer text. We are working on a simpler version.
 
 **Computer checks of the statement itself.** We found no counterexample among all trees with up to 23 vertices, all forests with up to 20 vertices, and 6,189 test trees with up to 2,500 vertices. Earlier published computations already cover all trees with up to 25 vertices. This is evidence, not proof.
 
@@ -73,7 +70,8 @@ In particular, for two bounds the Lean argument uses different data from the wri
 
 - **The problem** is due to Vadim E. Levit.
 - **The method** builds on work on a related question: whether these sequences always rise and then fall. T. Zhang and W. Li announced a proof ([doi:10.5281/zenodo.22999166](https://doi.org/10.5281/zenodo.22999166)), and W. Li, K. Vallier and T. Zhang a second one ([arXiv:2610.07943](https://arxiv.org/abs/2610.07943)). The coin-flip reduction, the choice of the fixed independent set and the idea of bounding these three quantities are due to Zhang and Li. The second paper develops them further. We also use specific steps from it (a variance identity, a product bound for the free vertices, a way of grouping a vertex's children, and the induction behind the width bound), and from the first paper the way the coin-flip kernel is bounded from below. We adapt all of this to a different inequality, and we claim no priority over these authors for any of the method's techniques.
-- **Counting the ways to extend an independent set** is a known method, used for example by E. X. Fang, J. Lu, E. Nevo, Y. Yao and H. Zheng ([arXiv:2609.20961](https://arxiv.org/abs/2609.20961)) and in Levit's preprint.
+- **Counting the ways to extend an independent set**, and tuning the random set so that its average size is $k$, are both used by E. X. Fang, J. Lu, E. Nevo, Y. Yao and H. Zheng ([arXiv:2609.20961](https://arxiv.org/abs/2609.20961)). Levit's preprint also uses the counting method.
+- **No theorem from these papers is assumed.** Whatever the proof needs from them is proved again.
 
 The authors named above have not reviewed or endorsed this work. Any errors are ours.
 
