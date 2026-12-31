@@ -1,6 +1,6 @@
 # Forest prefix log-concavity
 
-**Status, 30 December 2026: a complete proof is claimed, not established.** We have a full written argument, and the Lean proof assistant has verified a formal version of it using only Lean's three standard axioms. **The complete Lean proof is now here, in the folder [`lean`](lean/README.md), and anyone can check it.** No mathematician outside the project has reviewed the proof yet, so we still treat the problem as open. This page summarises what we have done and where the work stands. The written proof is not posted here yet.
+**Status, 31 December 2026: a complete proof is claimed, not established.** We have a full written argument, and the Lean proof assistant has verified a formal version of it using only Lean's three standard axioms. **The complete Lean proof is now here, in the folder [`lean`](lean/README.md), and anyone can check it.** No mathematician outside the project has reviewed the proof yet, so we still treat the problem as open. This page summarises what we have done and where the work stands. The written proof is not posted here yet.
 
 ## The problem
 
@@ -56,7 +56,11 @@ The chance that a free vertex is in the random set stays below 0.74 throughout t
 
 **How it was checked.** We compiled all 252 files from an empty folder, and then again from the files posted here with `lake build`, using a local copy of Mathlib. Both builds succeeded, and both gave exactly the same formal proof. A second checker for Lean proofs, nanoda, which is written independently of Lean, accepted the whole proof with everything it uses from Mathlib: 77,368 theorems. This was done in 192 parts. Each theorem was checked in exactly one part, and the other parts took it as given.
 
-**What became simpler.** An earlier version had 247 rows in the table for small noise; this one has 225. A separate calculation in the size bound went from 315 boxes to 22 rectangles. The key was noticing that only two of the three variables enter the logarithms. The third can be handled over its entire range by checking the sign of a cubic. We expect further simplifications, and will update the files when they are complete and checked.
+**What became simpler.** An earlier version had 247 rows in the table for small noise; this one has 225. A separate calculation in the size bound went from 315 boxes to 22 rectangles. The key was noticing that only two of the three variables enter the logarithms. The third can be handled over its entire range by checking the sign of a cubic. The files in `lean/` are the 30 December release.
+
+**A further simplification, 31 December (not in the posted files).** In the joint bound on width and displacement, we compared two groups separately before combining them. Convexity then gives the bound for every split. The detail that matters is which group must be present: its fixed charge is available even in a comparison where its share tends to zero. This reduced nineteen families of checks to nine per activity band, and 1,271 cells to 924. The zero-mass case still needs its own test.
+
+A cubic identity also explains the remaining sign conditions. We integrated it in Lean and checked both versions of the nine-family proof with Lean and independently with NanoDa, in parts. They give the same strict conclusion. The identity replaced 22 side checks and their well-formedness checks, but removed none of the 924 cells. In two paired timings of the nine affected modules, average kernel replay went from 60.33 to 59.88 seconds. The compiled files grew. We see the gain here as a simpler explanation, not a reliable speedup.
 
 **What is missing.**
 
