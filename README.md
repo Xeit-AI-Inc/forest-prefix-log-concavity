@@ -1,6 +1,6 @@
 # Forest prefix log-concavity
 
-**Status, 29 December 2026: a complete proof is claimed, not established.** We have a full written argument, and the Lean proof assistant has verified a formal version of it using only Lean's three standard axioms. No mathematician outside the project has read the proof, so we still treat the problem as open. This page summarises what we have done and where the work stands. The proof is not posted here yet.
+**Status, 30 December 2026: a complete proof is claimed, not established.** We have a full written argument, and the Lean proof assistant has verified a formal version of it using only Lean's three standard axioms. **The complete Lean proof is now here, in the folder [`lean`](lean/README.md), and anyone can check it.** No mathematician outside the project has reviewed the proof yet, so we still treat the problem as open. This page summarises what we have done and where the work stands. The written proof is not posted here yet.
 
 ## The problem
 
@@ -52,17 +52,17 @@ The claimed argument gives bounds on these three for every forest and, separatel
 
 The chance that a free vertex is in the random set stays below 0.74 throughout the range of the question.
 
-**Lean.** The Lean 4 project uses Mathlib and states the result with Mathlib's own definitions. The theorem has no extra hypotheses, and it depends only on the axioms `propext`, `Classical.choice` and `Quot.sound`. An earlier version relied on 1,402 computations by compiled code (`native_decide`). The current one has none: every computation is checked by Lean's kernel.
+**Lean.** The Lean 4 project uses Mathlib and states the result with Mathlib's own definitions. The theorem has no extra hypotheses, and it depends only on the axioms `propext`, `Classical.choice` and `Quot.sound`. Every computation is checked by Lean's kernel, and none relies on compiled code (`native_decide`). The [guide in the `lean` folder](lean/README.md) shows the statement, how to run the check yourself, and where each step of the argument is.
 
-**What became simpler.** The small-noise table went from 247 rows to 225. A separate calculation in the size bound went from 315 boxes to 22 rectangles. The key was noticing that only two of the three variables enter the logarithms. The third can be handled over its entire range by checking the sign of a cubic. Lean checked this replacement inside the proof of the same strict inequality. It reduces the subdivision, not the measured checking time.
+**How it was checked.** We compiled all 252 files from an empty folder, and then again from the files posted here with `lake build`, using a local copy of Mathlib. Both builds succeeded, and both gave exactly the same formal proof. A second checker for Lean proofs, nanoda, which is written independently of Lean, accepted the whole proof with everything it uses from Mathlib: 77,368 theorems. This was done in 192 parts. Each theorem was checked in exactly one part, and the other parts took it as given.
 
-**Which version was checked twice?** The earlier 247-row version was rebuilt from an empty folder. A separate checker, NanoDa, accepted all 81,178 theorems in its dependency chain, including those from Mathlib, in parts covering the whole proof. The 225-row version with the new size argument passed an incremental Lean build and a check against the same statements. It has not had that separate NanoDa check.
+**What became simpler.** An earlier version had 247 rows in the table for small noise; this one has 225. A separate calculation in the size bound went from 315 boxes to 22 rectangles. The key was noticing that only two of the three variables enter the logarithms. The third can be handled over its entire range by checking the sign of a cubic. We expect further simplifications, and will update the files when they are complete and checked.
 
 **What is missing.**
 
 - A reader outside the project. Nothing replaces this. Lean checks that the formal proof is correct. A person still has to judge whether the formal statement says what it should, and whether the written argument is clear and sound.
-- A run of the checks on a second computer. So far they have all run on one.
-- A shorter, clearer text. We are working on a simpler version.
+- A run of the checks on a second computer. So far they have all run on one. With the Lean files posted, anyone can do this.
+- A posted written proof. We have a full text for mathematicians, and we are working on a simpler one.
 
 **Computer checks of the statement itself.** We found no counterexample among all trees with up to 23 vertices, all forests with up to 20 vertices, and 6,189 test trees with up to 2,500 vertices. Earlier published computations already cover all trees with up to 25 vertices. This is evidence, not proof.
 
