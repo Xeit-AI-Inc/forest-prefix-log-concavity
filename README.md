@@ -60,13 +60,13 @@ The chance that a free vertex is in the random set stays below 0.74 throughout t
 
 **A further simplification, 31 December (not in the posted files).** In the joint bound on width and displacement, we compared two groups separately before combining them. Convexity then gives the bound for every split. The detail that matters is which group must be present: its fixed charge is available even in a comparison where its share tends to zero. This reduced nineteen families of checks to nine per activity band, and 1,271 cells to 924. The zero-mass case still needs its own test.
 
-A cubic identity also explains the remaining sign conditions. We integrated it in Lean and checked both versions of the nine-family proof with Lean and independently with NanoDa, in parts. They give the same strict conclusion. The identity replaced 22 side checks and their well-formedness checks, but removed none of the 924 cells. In two paired timings of the nine affected modules, average kernel replay went from 60.33 to 59.88 seconds. The compiled files grew. We see the gain here as a simpler explanation, not a reliable speedup.
+A cubic identity also explains the remaining sign conditions. We checked both versions of the nine-family proof with Lean and independently with NanoDa, in parts. NanoDa checked 70,773 theorem bodies in 79 parts before the cubic substitution and 70,743 in 81 parts afterward. Both give the same strict conclusion. The identity replaced 22 side checks and their well-formedness checks, but removed none of the 924 cells. In two paired timings of the nine affected modules, average kernel replay went from 60.33 to 59.88 seconds. The compiled files grew. We see the gain here as a simpler explanation, not a reliable speedup.
 
 **What is missing.**
 
 - A reader outside the project. Nothing replaces this. Lean checks that the formal proof is correct. A person still has to judge whether the formal statement says what it should, and whether the written argument is clear and sound.
 - A run of the checks on a second computer. So far they have all run on one. With the Lean files posted, anyone can do this.
-- A posted written proof. We have a full text for mathematicians, and we are working on a simpler one.
+- A posted written proof. The revised working draft now gives the nine-comparison argument in Lemma 5.M and the cubic identity in Appendix B.1. It is not posted here. To reproduce the public proof, use the [30 December Lean files](lean/README.md). They prove the same strict inequality using the earlier nineteen comparisons.
 
 **Computer checks of the statement itself.** We found no counterexample among all trees with up to 23 vertices, all forests with up to 20 vertices, and 6,189 test trees with up to 2,500 vertices. Earlier published computations already cover all trees with up to 25 vertices. This is evidence, not proof.
 
