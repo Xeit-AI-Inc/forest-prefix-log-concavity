@@ -1,3 +1,4 @@
+import FPL.Disp.Mixed.Nine
 import FPL.Disp.Cert.Mixed.C_000
 import FPL.Disp.Cert.Mixed.C_001
 import FPL.Disp.Cert.Mixed.C_002
@@ -20,12 +21,6 @@ import FPL.Disp.Cert.Mixed.C_018
 import FPL.Disp.Cert.Mixed.C_019
 import FPL.Disp.Cert.Mixed.C_020
 import FPL.Disp.Cert.Mixed.C_021
-import FPL.Disp.Cert.Mixed.C_022
-import FPL.Disp.Cert.Mixed.C_023
-import FPL.Disp.Cert.Mixed.C_024
-import FPL.Disp.Cert.Mixed.C_025
-import FPL.Disp.Cert.Mixed.C_026
-import FPL.Disp.Cert.Mixed.C_027
 import FPL.Disp.Cert.Mixed.C_028
 import FPL.Disp.Cert.Mixed.C_029
 import FPL.Disp.Cert.Mixed.C_030
@@ -56,32 +51,15 @@ namespace FPL.Disp.Mixed.Window
 open FPL FPL.Disp.Poly
 set_option maxRecDepth 100000
 set_option maxHeartbeats 4000000
-theorem sw_ha : (sH Pg d.a).wf = true := by decide +kernel
-theorem sk_ha : check .leaf (sH Pg d.a) = true := by decide +kernel
-theorem sw_da : (sDet Pg d.a).wf = true := by decide +kernel
-theorem sk_da : check .leaf (sDet Pg d.a) = true := by decide +kernel
-theorem sw_hn : (sH Pg d.n).wf = true := by decide +kernel
-theorem sk_hn : check (.cut 2 .leaf .leaf) (sH Pg d.n) = true := by decide +kernel
-theorem sw_dn : (sDet Pg d.n).wf = true := by decide +kernel
-theorem sk_dn : check .leaf (sDet Pg d.n) = true := by decide +kernel
-theorem sw_ca : (po Pg d.a.c).wf = true := by decide +kernel
-theorem sk_ca : check (.cut 2 (.cut 2 .leaf .leaf) .leaf) (po Pg d.a.c) = true := by decide +kernel
-theorem sw_cb : (po Pg d.cb).wf = true := by decide +kernel
-theorem sk_cb : check (.cut 2 (.cut 2 .leaf (.cut 2 (.cut 2 (.cut 2 (.cut 2 .leaf .leaf) .leaf) .leaf) .leaf)) .leaf) (po Pg d.cb) = true := by decide +kernel
-theorem sw_cn : (po Pg d.n.c).wf = true := by decide +kernel
-theorem sk_cn : check (.cut 2 (.cut 2 (.cut 2 .leaf (.cut 2 .leaf (.cut 2 .leaf .leaf))) (.cut 2 (.cut 2 (.cut 2 .leaf .leaf) .leaf) .leaf)) .leaf) (po Pg d.n.c) = true := by decide +kernel
-theorem sw_thN : (po Pg d.thN).wf = true := by decide +kernel
-theorem sk_thN : check (.cut 2 .leaf .leaf) (po Pg d.thN) = true := by decide +kernel
-theorem sw_g0a : (po Pg d.a.g0).wf = true := by decide +kernel
-theorem sk_g0a : check .leaf (po Pg d.a.g0) = true := by decide +kernel
-theorem sw_g0b : (po Pg d.g0b).wf = true := by decide +kernel
-theorem sk_g0b : check .leaf (po Pg d.g0b) = true := by decide +kernel
-theorem sw_g0n : (po Pg d.n.g0).wf = true := by decide +kernel
-theorem sk_g0n : check .leaf (po Pg d.n.g0) = true := by decide +kernel
-theorem sw_m : (sM d Pg).wf = true := by decide +kernel
-theorem sk_m : check (.cut 2 (.cut 2 .leaf (.cut 2 .leaf .leaf)) .leaf) (sM d Pg) = true := by decide +kernel
-theorem sides : Sides Pg d :=
-  ⟨pos1_of _ _ sw_ha sk_ha, pos1_of _ _ sw_da sk_da, pos1_of _ _ sw_hn sk_hn, pos1_of _ _ sw_dn sk_dn, pos1_of _ _ sw_ca sk_ca, pos1_of _ _ sw_cb sk_cb, pos1_of _ _ sw_cn sk_cn, pos1_of _ _ sw_thN sk_thN, pos1_of _ _ sw_g0a sk_g0a, pos1_of _ _ sw_g0b sk_g0b, pos1_of _ _ sw_g0n sk_g0n, pos1_of _ _ sw_m sk_m⟩
+theorem sides : Eleven Pg d := by
+  apply eleven_of_printed
+  intro σ τ hσ hσ' hτ hτ'
+  apply (printed_side_signs (lamAt Pg σ) τ hτ hτ').2
+  · norm_num [lamAt, Pg, P0]
+    <;> linarith
+  · norm_num [lamAt, Pg, P0]
+    <;> linarith
+
 theorem lohi : Pg.lo < Pg.hi := by decide +kernel
 theorem all_c1a (M : ∀ l : ℝ, (Pg.lo:ℝ) ≤ l → l ≤ (Pg.hi:ℝ) → MsgOk T_c1a.msg l) : AllHolds Pg T_c1a := by
   intro l Y x w1 w2 lo hi Y0 x0 x1 hr hw
@@ -829,42 +807,6 @@ theorem all_c20 (M : ∀ l : ℝ, (Pg.lo:ℝ) ≤ l → l ≤ (Pg.hi:ℝ) → Ms
   rcases le_total (Real.exp (-Y)) (((7/8) : ℚ) : ℝ) with d8 | d8
   · exact bx_c20_49 M glo ghi Y0 d7 d8 x0 x1 hr hw
   exact bx_c20_50 M glo ghi Y0 d8 h1 x0 x1 hr hw
-theorem all_r20 (M : ∀ l : ℝ, (Pg.lo:ℝ) ≤ l → l ≤ (Pg.hi:ℝ) → MsgOk T_r20.msg l) : AllHolds Pg T_r20 := by
-  intro l Y x w1 w2 lo hi Y0 x0 x1 hr hw
-  replace M := M l lo hi
-  have h1 : Real.exp (-Y) ≤ ((1 : ℚ) : ℝ) := by
-    rw [Rat.cast_one]; exact Real.exp_le_one_iff.2 (by linarith)
-  have glo : (((161/100) : ℚ) : ℝ) ≤ l := lo
-  have ghi : l ≤ (((251/100) : ℚ) : ℝ) := hi
-  rcases le_total (Real.exp (-Y)) (((1/16) : ℚ) : ℝ) with d0 | d0
-  · rcases le_total (Real.exp (-Y)) (((1/32) : ℚ) : ℝ) with c1 | c1
-    · rcases le_total (Real.exp (-Y)) (((1/64) : ℚ) : ℝ) with c2 | c2
-      · rcases le_total (Real.exp (-Y)) (((1/128) : ℚ) : ℝ) with c3 | c3
-        · rcases le_total (Real.exp (-Y)) (((1/256) : ℚ) : ℝ) with c4 | c4
-          · rcases le_total (Real.exp (-Y)) (((1/512) : ℚ) : ℝ) with c5 | c5
-            · exact bx_r20_0 M glo ghi Y0 c5 x0 x1 hr hw
-            · exact bx_r20_1 M glo ghi Y0 c5 c4 x0 x1 hr hw
-          · exact bx_r20_2 M glo ghi Y0 c4 c3 x0 x1 hr hw
-        · exact bx_r20_3 M glo ghi Y0 c3 c2 x0 x1 hr hw
-      · exact bx_r20_4 M glo ghi Y0 c2 c1 x0 x1 hr hw
-    · exact bx_r20_5 M glo ghi Y0 c1 d0 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((1/8) : ℚ) : ℝ) with d1 | d1
-  · exact bx_r20_6 M glo ghi Y0 d0 d1 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((3/16) : ℚ) : ℝ) with d2 | d2
-  · exact bx_r20_7 M glo ghi Y0 d1 d2 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((1/4) : ℚ) : ℝ) with d3 | d3
-  · exact bx_r20_8 M glo ghi Y0 d2 d3 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((3/8) : ℚ) : ℝ) with d4 | d4
-  · exact bx_r20_9 M glo ghi Y0 d3 d4 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((1/2) : ℚ) : ℝ) with d5 | d5
-  · exact bx_r20_10 M glo ghi Y0 d4 d5 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((5/8) : ℚ) : ℝ) with d6 | d6
-  · exact bx_r20_11 M glo ghi Y0 d5 d6 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((3/4) : ℚ) : ℝ) with d7 | d7
-  · exact bx_r20_12 M glo ghi Y0 d6 d7 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((7/8) : ℚ) : ℝ) with d8 | d8
-  · exact bx_r20_13 M glo ghi Y0 d7 d8 x0 x1 hr hw
-  exact bx_r20_14 M glo ghi Y0 d8 h1 x0 x1 hr hw
 theorem all_a30 (M : ∀ l : ℝ, (Pg.lo:ℝ) ≤ l → l ≤ (Pg.hi:ℝ) → MsgOk T_a30.msg l) : AllHolds Pg T_a30 := by
   intro l Y x w1 w2 lo hi Y0 x0 x1 hr hw
   replace M := M l lo hi
@@ -1151,460 +1093,6 @@ theorem all_b30 (M : ∀ l : ℝ, (Pg.lo:ℝ) ≤ l → l ≤ (Pg.hi:ℝ) → Ms
   rcases le_total (Real.exp (-Y)) (((7/8) : ℚ) : ℝ) with d8 | d8
   · exact bx_b30_80 M glo ghi Y0 d7 d8 x0 x1 hr hw
   exact bx_b30_81 M glo ghi Y0 d8 h1 x0 x1 hr hw
-theorem all_c21 (M : ∀ l : ℝ, (Pg.lo:ℝ) ≤ l → l ≤ (Pg.hi:ℝ) → MsgOk T_c21.msg l) : AllHolds Pg T_c21 := by
-  intro l Y x w1 w2 lo hi Y0 x0 x1 hr hw
-  replace M := M l lo hi
-  have h1 : Real.exp (-Y) ≤ ((1 : ℚ) : ℝ) := by
-    rw [Rat.cast_one]; exact Real.exp_le_one_iff.2 (by linarith)
-  have glo : (((161/100) : ℚ) : ℝ) ≤ l := lo
-  have ghi : l ≤ (((251/100) : ℚ) : ℝ) := hi
-  rcases le_total (Real.exp (-Y)) (((1/16) : ℚ) : ℝ) with d0 | d0
-  · rcases le_total (Real.exp (-Y)) (((1/32) : ℚ) : ℝ) with c1 | c1
-    · rcases le_total (Real.exp (-Y)) (((1/64) : ℚ) : ℝ) with c2 | c2
-      · rcases le_total (Real.exp (-Y)) (((1/128) : ℚ) : ℝ) with c3 | c3
-        · rcases le_total (Real.exp (-Y)) (((1/256) : ℚ) : ℝ) with c4 | c4
-          · rcases le_total (Real.exp (-Y)) (((1/512) : ℚ) : ℝ) with c5 | c5
-            · exact bx_c21_0 M glo ghi Y0 c5 x0 x1 hr hw
-            · exact bx_c21_1 M glo ghi Y0 c5 c4 x0 x1 hr hw
-          · exact bx_c21_2 M glo ghi Y0 c4 c3 x0 x1 hr hw
-        · exact bx_c21_3 M glo ghi Y0 c3 c2 x0 x1 hr hw
-      · exact bx_c21_4 M glo ghi Y0 c2 c1 x0 x1 hr hw
-    · exact bx_c21_5 M glo ghi Y0 c1 d0 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((1/8) : ℚ) : ℝ) with d1 | d1
-  · rcases le_total (Real.exp (-Y)) (((3/32) : ℚ) : ℝ) with c6 | c6
-    · exact bx_c21_6 M glo ghi Y0 d0 c6 x0 x1 hr hw
-    · exact bx_c21_7 M glo ghi Y0 c6 d1 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((3/16) : ℚ) : ℝ) with d2 | d2
-  · rcases le_total (Real.exp (-Y)) (((5/32) : ℚ) : ℝ) with c7 | c7
-    · exact bx_c21_8 M glo ghi Y0 d1 c7 x0 x1 hr hw
-    · exact bx_c21_9 M glo ghi Y0 c7 d2 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((1/4) : ℚ) : ℝ) with d3 | d3
-  · exact bx_c21_10 M glo ghi Y0 d2 d3 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((3/8) : ℚ) : ℝ) with d4 | d4
-  · rcases le_total l (((103/50) : ℚ) : ℝ) with c8 | c8
-    · rcases le_total (Real.exp (-Y)) (((5/16) : ℚ) : ℝ) with c9 | c9
-      · rcases le_total (Real.exp (-Y)) (((9/32) : ℚ) : ℝ) with c10 | c10
-        · exact bx_c21_11 M glo c8 Y0 d3 c10 x0 x1 hr hw
-        · exact bx_c21_12 M glo c8 Y0 c10 c9 x0 x1 hr hw
-      · rcases le_total l (((367/200) : ℚ) : ℝ) with c11 | c11
-        · rcases le_total (Real.exp (-Y)) (((11/32) : ℚ) : ℝ) with c12 | c12
-          · exact bx_c21_13 M glo c11 Y0 c9 c12 x0 x1 hr hw
-          · exact bx_c21_14 M glo c11 Y0 c12 d4 x0 x1 hr hw
-        · exact bx_c21_15 M c11 c8 Y0 c9 d4 x0 x1 hr hw
-    · rcases le_total (Real.exp (-Y)) (((5/16) : ℚ) : ℝ) with c13 | c13
-      · rcases le_total (Real.exp (-Y)) (((9/32) : ℚ) : ℝ) with c14 | c14
-        · exact bx_c21_16 M c8 ghi Y0 d3 c14 x0 x1 hr hw
-        · rcases le_total l (((457/200) : ℚ) : ℝ) with c15 | c15
-          · exact bx_c21_17 M c8 c15 Y0 c14 c13 x0 x1 hr hw
-          · exact bx_c21_18 M c15 ghi Y0 c14 c13 x0 x1 hr hw
-      · rcases le_total l (((457/200) : ℚ) : ℝ) with c16 | c16
-        · exact bx_c21_19 M c8 c16 Y0 c13 d4 x0 x1 hr hw
-        · rcases le_total (Real.exp (-Y)) (((11/32) : ℚ) : ℝ) with c17 | c17
-          · exact bx_c21_20 M c16 ghi Y0 c13 c17 x0 x1 hr hw
-          · exact bx_c21_21 M c16 ghi Y0 c17 d4 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((1/2) : ℚ) : ℝ) with d5 | d5
-  · rcases le_total l (((103/50) : ℚ) : ℝ) with c18 | c18
-    · rcases le_total (Real.exp (-Y)) (((7/16) : ℚ) : ℝ) with c19 | c19
-      · rcases le_total l (((367/200) : ℚ) : ℝ) with c20 | c20
-        · rcases le_total (Real.exp (-Y)) (((13/32) : ℚ) : ℝ) with c21 | c21
-          · exact bx_c21_22 M glo c20 Y0 d4 c21 x0 x1 hr hw
-          · rcases le_total l (((689/400) : ℚ) : ℝ) with c22 | c22
-            · exact bx_c21_23 M glo c22 Y0 c21 c19 x0 x1 hr hw
-            · exact bx_c21_24 M c22 c20 Y0 c21 c19 x0 x1 hr hw
-        · rcases le_total (Real.exp (-Y)) (((13/32) : ℚ) : ℝ) with c23 | c23
-          · exact bx_c21_25 M c20 c18 Y0 d4 c23 x0 x1 hr hw
-          · exact bx_c21_26 M c20 c18 Y0 c23 c19 x0 x1 hr hw
-      · rcases le_total l (((367/200) : ℚ) : ℝ) with c24 | c24
-        · exact bx_c21_27 M glo c24 Y0 c19 d5 x0 x1 hr hw
-        · exact bx_c21_28 M c24 c18 Y0 c19 d5 x0 x1 hr hw
-    · rcases le_total (Real.exp (-Y)) (((7/16) : ℚ) : ℝ) with c25 | c25
-      · rcases le_total l (((457/200) : ℚ) : ℝ) with c26 | c26
-        · exact bx_c21_29 M c18 c26 Y0 d4 c25 x0 x1 hr hw
-        · exact bx_c21_30 M c26 ghi Y0 d4 c25 x0 x1 hr hw
-      · exact bx_c21_31 M c18 ghi Y0 c25 d5 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((5/8) : ℚ) : ℝ) with d6 | d6
-  · rcases le_total l (((103/50) : ℚ) : ℝ) with c27 | c27
-    · exact bx_c21_32 M glo c27 Y0 d5 d6 x0 x1 hr hw
-    · exact bx_c21_33 M c27 ghi Y0 d5 d6 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((3/4) : ℚ) : ℝ) with d7 | d7
-  · exact bx_c21_34 M glo ghi Y0 d6 d7 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((7/8) : ℚ) : ℝ) with d8 | d8
-  · exact bx_c21_35 M glo ghi Y0 d7 d8 x0 x1 hr hw
-  exact bx_c21_36 M glo ghi Y0 d8 h1 x0 x1 hr hw
-theorem all_r21 (M : ∀ l : ℝ, (Pg.lo:ℝ) ≤ l → l ≤ (Pg.hi:ℝ) → MsgOk T_r21.msg l) : AllHolds Pg T_r21 := by
-  intro l Y x w1 w2 lo hi Y0 x0 x1 hr hw
-  replace M := M l lo hi
-  have h1 : Real.exp (-Y) ≤ ((1 : ℚ) : ℝ) := by
-    rw [Rat.cast_one]; exact Real.exp_le_one_iff.2 (by linarith)
-  have glo : (((161/100) : ℚ) : ℝ) ≤ l := lo
-  have ghi : l ≤ (((251/100) : ℚ) : ℝ) := hi
-  rcases le_total (Real.exp (-Y)) (((1/16) : ℚ) : ℝ) with d0 | d0
-  · rcases le_total (Real.exp (-Y)) (((1/32) : ℚ) : ℝ) with c1 | c1
-    · rcases le_total (Real.exp (-Y)) (((1/64) : ℚ) : ℝ) with c2 | c2
-      · rcases le_total (Real.exp (-Y)) (((1/128) : ℚ) : ℝ) with c3 | c3
-        · rcases le_total (Real.exp (-Y)) (((1/256) : ℚ) : ℝ) with c4 | c4
-          · rcases le_total (Real.exp (-Y)) (((1/512) : ℚ) : ℝ) with c5 | c5
-            · exact bx_r21_0 M glo ghi Y0 c5 x0 x1 hr hw
-            · exact bx_r21_1 M glo ghi Y0 c5 c4 x0 x1 hr hw
-          · exact bx_r21_2 M glo ghi Y0 c4 c3 x0 x1 hr hw
-        · exact bx_r21_3 M glo ghi Y0 c3 c2 x0 x1 hr hw
-      · exact bx_r21_4 M glo ghi Y0 c2 c1 x0 x1 hr hw
-    · exact bx_r21_5 M glo ghi Y0 c1 d0 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((1/8) : ℚ) : ℝ) with d1 | d1
-  · exact bx_r21_6 M glo ghi Y0 d0 d1 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((3/16) : ℚ) : ℝ) with d2 | d2
-  · exact bx_r21_7 M glo ghi Y0 d1 d2 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((1/4) : ℚ) : ℝ) with d3 | d3
-  · exact bx_r21_8 M glo ghi Y0 d2 d3 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((3/8) : ℚ) : ℝ) with d4 | d4
-  · exact bx_r21_9 M glo ghi Y0 d3 d4 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((1/2) : ℚ) : ℝ) with d5 | d5
-  · exact bx_r21_10 M glo ghi Y0 d4 d5 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((5/8) : ℚ) : ℝ) with d6 | d6
-  · exact bx_r21_11 M glo ghi Y0 d5 d6 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((3/4) : ℚ) : ℝ) with d7 | d7
-  · exact bx_r21_12 M glo ghi Y0 d6 d7 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((7/8) : ℚ) : ℝ) with d8 | d8
-  · exact bx_r21_13 M glo ghi Y0 d7 d8 x0 x1 hr hw
-  exact bx_r21_14 M glo ghi Y0 d8 h1 x0 x1 hr hw
-theorem all_a31 (M : ∀ l : ℝ, (Pg.lo:ℝ) ≤ l → l ≤ (Pg.hi:ℝ) → MsgOk T_a31.msg l) : AllHolds Pg T_a31 := by
-  intro l Y x w1 w2 lo hi Y0 x0 x1 hr hw
-  replace M := M l lo hi
-  have h1 : Real.exp (-Y) ≤ ((1 : ℚ) : ℝ) := by
-    rw [Rat.cast_one]; exact Real.exp_le_one_iff.2 (by linarith)
-  have glo : (((161/100) : ℚ) : ℝ) ≤ l := lo
-  have ghi : l ≤ (((251/100) : ℚ) : ℝ) := hi
-  rcases le_total (Real.exp (-Y)) (((1/16) : ℚ) : ℝ) with d0 | d0
-  · rcases le_total (Real.exp (-Y)) (((1/32) : ℚ) : ℝ) with c1 | c1
-    · rcases le_total (Real.exp (-Y)) (((1/64) : ℚ) : ℝ) with c2 | c2
-      · rcases le_total (Real.exp (-Y)) (((1/128) : ℚ) : ℝ) with c3 | c3
-        · rcases le_total (Real.exp (-Y)) (((1/256) : ℚ) : ℝ) with c4 | c4
-          · rcases le_total (Real.exp (-Y)) (((1/512) : ℚ) : ℝ) with c5 | c5
-            · exact bx_a31_0 M glo ghi Y0 c5 x0 x1 hr hw
-            · exact bx_a31_1 M glo ghi Y0 c5 c4 x0 x1 hr hw
-          · exact bx_a31_2 M glo ghi Y0 c4 c3 x0 x1 hr hw
-        · exact bx_a31_3 M glo ghi Y0 c3 c2 x0 x1 hr hw
-      · exact bx_a31_4 M glo ghi Y0 c2 c1 x0 x1 hr hw
-    · exact bx_a31_5 M glo ghi Y0 c1 d0 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((1/8) : ℚ) : ℝ) with d1 | d1
-  · rcases le_total (Real.exp (-Y)) (((3/32) : ℚ) : ℝ) with c6 | c6
-    · rcases le_total (Real.exp (-Y)) (((5/64) : ℚ) : ℝ) with c7 | c7
-      · exact bx_a31_6 M glo ghi Y0 d0 c7 x0 x1 hr hw
-      · rcases le_total (Real.exp (-Y)) (((11/128) : ℚ) : ℝ) with c8 | c8
-        · exact bx_a31_7 M glo ghi Y0 c7 c8 x0 x1 hr hw
-        · exact bx_a31_8 M glo ghi Y0 c8 c6 x0 x1 hr hw
-    · rcases le_total (Real.exp (-Y)) (((7/64) : ℚ) : ℝ) with c9 | c9
-      · rcases le_total l (((103/50) : ℚ) : ℝ) with c10 | c10
-        · exact bx_a31_9 M glo c10 Y0 c6 c9 x0 x1 hr hw
-        · rcases le_total (Real.exp (-Y)) (((13/128) : ℚ) : ℝ) with c11 | c11
-          · exact bx_a31_10 M c10 ghi Y0 c6 c11 x0 x1 hr hw
-          · exact bx_a31_11 M c10 ghi Y0 c11 c9 x0 x1 hr hw
-      · rcases le_total l (((103/50) : ℚ) : ℝ) with c12 | c12
-        · exact bx_a31_12 M glo c12 Y0 c9 d1 x0 x1 hr hw
-        · rcases le_total (Real.exp (-Y)) (((15/128) : ℚ) : ℝ) with c13 | c13
-          · exact bx_a31_13 M c12 ghi Y0 c9 c13 x0 x1 hr hw
-          · exact bx_a31_14 M c12 ghi Y0 c13 d1 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((3/16) : ℚ) : ℝ) with d2 | d2
-  · rcases le_total (Real.exp (-Y)) (((5/32) : ℚ) : ℝ) with c14 | c14
-    · rcases le_total l (((103/50) : ℚ) : ℝ) with c15 | c15
-      · rcases le_total (Real.exp (-Y)) (((9/64) : ℚ) : ℝ) with c16 | c16
-        · exact bx_a31_15 M glo c15 Y0 d1 c16 x0 x1 hr hw
-        · exact bx_a31_16 M glo c15 Y0 c16 c14 x0 x1 hr hw
-      · rcases le_total (Real.exp (-Y)) (((9/64) : ℚ) : ℝ) with c17 | c17
-        · exact bx_a31_17 M c15 ghi Y0 d1 c17 x0 x1 hr hw
-        · exact bx_a31_18 M c15 ghi Y0 c17 c14 x0 x1 hr hw
-    · exact bx_a31_19 M glo ghi Y0 c14 d2 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((1/4) : ℚ) : ℝ) with d3 | d3
-  · rcases le_total l (((103/50) : ℚ) : ℝ) with c18 | c18
-    · exact bx_a31_20 M glo c18 Y0 d2 d3 x0 x1 hr hw
-    · rcases le_total (Real.exp (-Y)) (((7/32) : ℚ) : ℝ) with c19 | c19
-      · exact bx_a31_21 M c18 ghi Y0 d2 c19 x0 x1 hr hw
-      · exact bx_a31_22 M c18 ghi Y0 c19 d3 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((3/8) : ℚ) : ℝ) with d4 | d4
-  · exact bx_a31_23 M glo ghi Y0 d3 d4 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((1/2) : ℚ) : ℝ) with d5 | d5
-  · exact bx_a31_24 M glo ghi Y0 d4 d5 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((5/8) : ℚ) : ℝ) with d6 | d6
-  · exact bx_a31_25 M glo ghi Y0 d5 d6 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((3/4) : ℚ) : ℝ) with d7 | d7
-  · exact bx_a31_26 M glo ghi Y0 d6 d7 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((7/8) : ℚ) : ℝ) with d8 | d8
-  · exact bx_a31_27 M glo ghi Y0 d7 d8 x0 x1 hr hw
-  exact bx_a31_28 M glo ghi Y0 d8 h1 x0 x1 hr hw
-theorem all_b31 (M : ∀ l : ℝ, (Pg.lo:ℝ) ≤ l → l ≤ (Pg.hi:ℝ) → MsgOk T_b31.msg l) : AllHolds Pg T_b31 := by
-  intro l Y x w1 w2 lo hi Y0 x0 x1 hr hw
-  replace M := M l lo hi
-  have h1 : Real.exp (-Y) ≤ ((1 : ℚ) : ℝ) := by
-    rw [Rat.cast_one]; exact Real.exp_le_one_iff.2 (by linarith)
-  have glo : (((161/100) : ℚ) : ℝ) ≤ l := lo
-  have ghi : l ≤ (((251/100) : ℚ) : ℝ) := hi
-  rcases le_total (Real.exp (-Y)) (((1/16) : ℚ) : ℝ) with d0 | d0
-  · rcases le_total (Real.exp (-Y)) (((1/32) : ℚ) : ℝ) with c1 | c1
-    · rcases le_total (Real.exp (-Y)) (((1/64) : ℚ) : ℝ) with c2 | c2
-      · rcases le_total (Real.exp (-Y)) (((1/128) : ℚ) : ℝ) with c3 | c3
-        · rcases le_total (Real.exp (-Y)) (((1/256) : ℚ) : ℝ) with c4 | c4
-          · rcases le_total (Real.exp (-Y)) (((1/512) : ℚ) : ℝ) with c5 | c5
-            · exact bx_b31_0 M glo ghi Y0 c5 x0 x1 hr hw
-            · exact bx_b31_1 M glo ghi Y0 c5 c4 x0 x1 hr hw
-          · exact bx_b31_2 M glo ghi Y0 c4 c3 x0 x1 hr hw
-        · exact bx_b31_3 M glo ghi Y0 c3 c2 x0 x1 hr hw
-      · exact bx_b31_4 M glo ghi Y0 c2 c1 x0 x1 hr hw
-    · exact bx_b31_5 M glo ghi Y0 c1 d0 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((1/8) : ℚ) : ℝ) with d1 | d1
-  · rcases le_total (Real.exp (-Y)) (((3/32) : ℚ) : ℝ) with c6 | c6
-    · rcases le_total (Real.exp (-Y)) (((5/64) : ℚ) : ℝ) with c7 | c7
-      · exact bx_b31_6 M glo ghi Y0 d0 c7 x0 x1 hr hw
-      · rcases le_total (Real.exp (-Y)) (((11/128) : ℚ) : ℝ) with c8 | c8
-        · exact bx_b31_7 M glo ghi Y0 c7 c8 x0 x1 hr hw
-        · exact bx_b31_8 M glo ghi Y0 c8 c6 x0 x1 hr hw
-    · rcases le_total (Real.exp (-Y)) (((7/64) : ℚ) : ℝ) with c9 | c9
-      · rcases le_total l (((103/50) : ℚ) : ℝ) with c10 | c10
-        · exact bx_b31_9 M glo c10 Y0 c6 c9 x0 x1 hr hw
-        · rcases le_total (Real.exp (-Y)) (((13/128) : ℚ) : ℝ) with c11 | c11
-          · exact bx_b31_10 M c10 ghi Y0 c6 c11 x0 x1 hr hw
-          · exact bx_b31_11 M c10 ghi Y0 c11 c9 x0 x1 hr hw
-      · rcases le_total l (((103/50) : ℚ) : ℝ) with c12 | c12
-        · exact bx_b31_12 M glo c12 Y0 c9 d1 x0 x1 hr hw
-        · rcases le_total (Real.exp (-Y)) (((15/128) : ℚ) : ℝ) with c13 | c13
-          · exact bx_b31_13 M c12 ghi Y0 c9 c13 x0 x1 hr hw
-          · exact bx_b31_14 M c12 ghi Y0 c13 d1 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((3/16) : ℚ) : ℝ) with d2 | d2
-  · rcases le_total (Real.exp (-Y)) (((5/32) : ℚ) : ℝ) with c14 | c14
-    · rcases le_total l (((103/50) : ℚ) : ℝ) with c15 | c15
-      · rcases le_total (Real.exp (-Y)) (((9/64) : ℚ) : ℝ) with c16 | c16
-        · exact bx_b31_15 M glo c15 Y0 d1 c16 x0 x1 hr hw
-        · exact bx_b31_16 M glo c15 Y0 c16 c14 x0 x1 hr hw
-      · rcases le_total (Real.exp (-Y)) (((9/64) : ℚ) : ℝ) with c17 | c17
-        · exact bx_b31_17 M c15 ghi Y0 d1 c17 x0 x1 hr hw
-        · exact bx_b31_18 M c15 ghi Y0 c17 c14 x0 x1 hr hw
-    · rcases le_total l (((103/50) : ℚ) : ℝ) with c18 | c18
-      · exact bx_b31_19 M glo c18 Y0 c14 d2 x0 x1 hr hw
-      · exact bx_b31_20 M c18 ghi Y0 c14 d2 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((1/4) : ℚ) : ℝ) with d3 | d3
-  · rcases le_total l (((103/50) : ℚ) : ℝ) with c19 | c19
-    · exact bx_b31_21 M glo c19 Y0 d2 d3 x0 x1 hr hw
-    · rcases le_total (Real.exp (-Y)) (((7/32) : ℚ) : ℝ) with c20 | c20
-      · exact bx_b31_22 M c19 ghi Y0 d2 c20 x0 x1 hr hw
-      · exact bx_b31_23 M c19 ghi Y0 c20 d3 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((3/8) : ℚ) : ℝ) with d4 | d4
-  · exact bx_b31_24 M glo ghi Y0 d3 d4 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((1/2) : ℚ) : ℝ) with d5 | d5
-  · exact bx_b31_25 M glo ghi Y0 d4 d5 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((5/8) : ℚ) : ℝ) with d6 | d6
-  · exact bx_b31_26 M glo ghi Y0 d5 d6 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((3/4) : ℚ) : ℝ) with d7 | d7
-  · exact bx_b31_27 M glo ghi Y0 d6 d7 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((7/8) : ℚ) : ℝ) with d8 | d8
-  · exact bx_b31_28 M glo ghi Y0 d7 d8 x0 x1 hr hw
-  exact bx_b31_29 M glo ghi Y0 d8 h1 x0 x1 hr hw
-theorem all_c23 (M : ∀ l : ℝ, (Pg.lo:ℝ) ≤ l → l ≤ (Pg.hi:ℝ) → MsgOk T_c23.msg l) : AllHolds Pg T_c23 := by
-  intro l Y x w1 w2 lo hi Y0 x0 x1 hr hw
-  replace M := M l lo hi
-  have h1 : Real.exp (-Y) ≤ ((1 : ℚ) : ℝ) := by
-    rw [Rat.cast_one]; exact Real.exp_le_one_iff.2 (by linarith)
-  have glo : (((161/100) : ℚ) : ℝ) ≤ l := lo
-  have ghi : l ≤ (((251/100) : ℚ) : ℝ) := hi
-  rcases le_total (Real.exp (-Y)) (((1/16) : ℚ) : ℝ) with d0 | d0
-  · rcases le_total (Real.exp (-Y)) (((1/32) : ℚ) : ℝ) with c1 | c1
-    · rcases le_total (Real.exp (-Y)) (((1/64) : ℚ) : ℝ) with c2 | c2
-      · rcases le_total (Real.exp (-Y)) (((1/128) : ℚ) : ℝ) with c3 | c3
-        · rcases le_total (Real.exp (-Y)) (((1/256) : ℚ) : ℝ) with c4 | c4
-          · exact bx_c23_0 M glo ghi Y0 c4 x0 x1 hr hw
-          · exact bx_c23_1 M glo ghi Y0 c4 c3 x0 x1 hr hw
-        · exact bx_c23_2 M glo ghi Y0 c3 c2 x0 x1 hr hw
-      · exact bx_c23_3 M glo ghi Y0 c2 c1 x0 x1 hr hw
-    · exact bx_c23_4 M glo ghi Y0 c1 d0 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((1/8) : ℚ) : ℝ) with d1 | d1
-  · rcases le_total (Real.exp (-Y)) (((3/32) : ℚ) : ℝ) with c5 | c5
-    · rcases le_total (Real.exp (-Y)) (((5/64) : ℚ) : ℝ) with c6 | c6
-      · exact bx_c23_5 M glo ghi Y0 d0 c6 x0 x1 hr hw
-      · exact bx_c23_6 M glo ghi Y0 c6 c5 x0 x1 hr hw
-    · rcases le_total (Real.exp (-Y)) (((7/64) : ℚ) : ℝ) with c7 | c7
-      · exact bx_c23_7 M glo ghi Y0 c5 c7 x0 x1 hr hw
-      · exact bx_c23_8 M glo ghi Y0 c7 d1 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((3/16) : ℚ) : ℝ) with d2 | d2
-  · rcases le_total (Real.exp (-Y)) (((5/32) : ℚ) : ℝ) with c8 | c8
-    · exact bx_c23_9 M glo ghi Y0 d1 c8 x0 x1 hr hw
-    · exact bx_c23_10 M glo ghi Y0 c8 d2 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((1/4) : ℚ) : ℝ) with d3 | d3
-  · exact bx_c23_11 M glo ghi Y0 d2 d3 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((3/8) : ℚ) : ℝ) with d4 | d4
-  · rcases le_total l (((103/50) : ℚ) : ℝ) with c9 | c9
-    · rcases le_total (Real.exp (-Y)) (((5/16) : ℚ) : ℝ) with c10 | c10
-      · exact bx_c23_12 M glo c9 Y0 d3 c10 x0 x1 hr hw
-      · exact bx_c23_13 M glo c9 Y0 c10 d4 x0 x1 hr hw
-    · exact bx_c23_14 M c9 ghi Y0 d3 d4 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((1/2) : ℚ) : ℝ) with d5 | d5
-  · rcases le_total l (((103/50) : ℚ) : ℝ) with c11 | c11
-    · rcases le_total (Real.exp (-Y)) (((7/16) : ℚ) : ℝ) with c12 | c12
-      · exact bx_c23_15 M glo c11 Y0 d4 c12 x0 x1 hr hw
-      · exact bx_c23_16 M glo c11 Y0 c12 d5 x0 x1 hr hw
-    · exact bx_c23_17 M c11 ghi Y0 d4 d5 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((5/8) : ℚ) : ℝ) with d6 | d6
-  · exact bx_c23_18 M glo ghi Y0 d5 d6 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((3/4) : ℚ) : ℝ) with d7 | d7
-  · exact bx_c23_19 M glo ghi Y0 d6 d7 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((7/8) : ℚ) : ℝ) with d8 | d8
-  · exact bx_c23_20 M glo ghi Y0 d7 d8 x0 x1 hr hw
-  exact bx_c23_21 M glo ghi Y0 d8 h1 x0 x1 hr hw
-theorem all_r23 (M : ∀ l : ℝ, (Pg.lo:ℝ) ≤ l → l ≤ (Pg.hi:ℝ) → MsgOk T_r23.msg l) : AllHolds Pg T_r23 := by
-  intro l Y x w1 w2 lo hi Y0 x0 x1 hr hw
-  replace M := M l lo hi
-  have h1 : Real.exp (-Y) ≤ ((1 : ℚ) : ℝ) := by
-    rw [Rat.cast_one]; exact Real.exp_le_one_iff.2 (by linarith)
-  have glo : (((161/100) : ℚ) : ℝ) ≤ l := lo
-  have ghi : l ≤ (((251/100) : ℚ) : ℝ) := hi
-  rcases le_total (Real.exp (-Y)) (((1/16) : ℚ) : ℝ) with d0 | d0
-  · rcases le_total (Real.exp (-Y)) (((1/32) : ℚ) : ℝ) with c1 | c1
-    · rcases le_total (Real.exp (-Y)) (((1/64) : ℚ) : ℝ) with c2 | c2
-      · rcases le_total (Real.exp (-Y)) (((1/128) : ℚ) : ℝ) with c3 | c3
-        · exact bx_r23_0 M glo ghi Y0 c3 x0 x1 hr hw
-        · exact bx_r23_1 M glo ghi Y0 c3 c2 x0 x1 hr hw
-      · exact bx_r23_2 M glo ghi Y0 c2 c1 x0 x1 hr hw
-    · exact bx_r23_3 M glo ghi Y0 c1 d0 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((1/8) : ℚ) : ℝ) with d1 | d1
-  · exact bx_r23_4 M glo ghi Y0 d0 d1 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((3/16) : ℚ) : ℝ) with d2 | d2
-  · exact bx_r23_5 M glo ghi Y0 d1 d2 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((1/4) : ℚ) : ℝ) with d3 | d3
-  · exact bx_r23_6 M glo ghi Y0 d2 d3 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((3/8) : ℚ) : ℝ) with d4 | d4
-  · exact bx_r23_7 M glo ghi Y0 d3 d4 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((1/2) : ℚ) : ℝ) with d5 | d5
-  · exact bx_r23_8 M glo ghi Y0 d4 d5 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((5/8) : ℚ) : ℝ) with d6 | d6
-  · exact bx_r23_9 M glo ghi Y0 d5 d6 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((3/4) : ℚ) : ℝ) with d7 | d7
-  · exact bx_r23_10 M glo ghi Y0 d6 d7 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((7/8) : ℚ) : ℝ) with d8 | d8
-  · exact bx_r23_11 M glo ghi Y0 d7 d8 x0 x1 hr hw
-  exact bx_r23_12 M glo ghi Y0 d8 h1 x0 x1 hr hw
-theorem all_a33 (M : ∀ l : ℝ, (Pg.lo:ℝ) ≤ l → l ≤ (Pg.hi:ℝ) → MsgOk T_a33.msg l) : AllHolds Pg T_a33 := by
-  intro l Y x w1 w2 lo hi Y0 x0 x1 hr hw
-  replace M := M l lo hi
-  have h1 : Real.exp (-Y) ≤ ((1 : ℚ) : ℝ) := by
-    rw [Rat.cast_one]; exact Real.exp_le_one_iff.2 (by linarith)
-  have glo : (((161/100) : ℚ) : ℝ) ≤ l := lo
-  have ghi : l ≤ (((251/100) : ℚ) : ℝ) := hi
-  rcases le_total (Real.exp (-Y)) (((1/16) : ℚ) : ℝ) with d0 | d0
-  · rcases le_total (Real.exp (-Y)) (((1/32) : ℚ) : ℝ) with c1 | c1
-    · rcases le_total (Real.exp (-Y)) (((1/64) : ℚ) : ℝ) with c2 | c2
-      · rcases le_total (Real.exp (-Y)) (((1/128) : ℚ) : ℝ) with c3 | c3
-        · exact bx_a33_0 M glo ghi Y0 c3 x0 x1 hr hw
-        · exact bx_a33_1 M glo ghi Y0 c3 c2 x0 x1 hr hw
-      · exact bx_a33_2 M glo ghi Y0 c2 c1 x0 x1 hr hw
-    · exact bx_a33_3 M glo ghi Y0 c1 d0 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((1/8) : ℚ) : ℝ) with d1 | d1
-  · rcases le_total (Real.exp (-Y)) (((3/32) : ℚ) : ℝ) with c4 | c4
-    · rcases le_total (Real.exp (-Y)) (((5/64) : ℚ) : ℝ) with c5 | c5
-      · exact bx_a33_4 M glo ghi Y0 d0 c5 x0 x1 hr hw
-      · rcases le_total (Real.exp (-Y)) (((11/128) : ℚ) : ℝ) with c6 | c6
-        · exact bx_a33_5 M glo ghi Y0 c5 c6 x0 x1 hr hw
-        · exact bx_a33_6 M glo ghi Y0 c6 c4 x0 x1 hr hw
-    · rcases le_total (Real.exp (-Y)) (((7/64) : ℚ) : ℝ) with c7 | c7
-      · rcases le_total l (((103/50) : ℚ) : ℝ) with c8 | c8
-        · exact bx_a33_7 M glo c8 Y0 c4 c7 x0 x1 hr hw
-        · rcases le_total (Real.exp (-Y)) (((13/128) : ℚ) : ℝ) with c9 | c9
-          · exact bx_a33_8 M c8 ghi Y0 c4 c9 x0 x1 hr hw
-          · exact bx_a33_9 M c8 ghi Y0 c9 c7 x0 x1 hr hw
-      · rcases le_total l (((103/50) : ℚ) : ℝ) with c10 | c10
-        · exact bx_a33_10 M glo c10 Y0 c7 d1 x0 x1 hr hw
-        · rcases le_total (Real.exp (-Y)) (((15/128) : ℚ) : ℝ) with c11 | c11
-          · exact bx_a33_11 M c10 ghi Y0 c7 c11 x0 x1 hr hw
-          · exact bx_a33_12 M c10 ghi Y0 c11 d1 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((3/16) : ℚ) : ℝ) with d2 | d2
-  · rcases le_total (Real.exp (-Y)) (((5/32) : ℚ) : ℝ) with c12 | c12
-    · rcases le_total l (((103/50) : ℚ) : ℝ) with c13 | c13
-      · rcases le_total (Real.exp (-Y)) (((9/64) : ℚ) : ℝ) with c14 | c14
-        · exact bx_a33_13 M glo c13 Y0 d1 c14 x0 x1 hr hw
-        · exact bx_a33_14 M glo c13 Y0 c14 c12 x0 x1 hr hw
-      · rcases le_total (Real.exp (-Y)) (((9/64) : ℚ) : ℝ) with c15 | c15
-        · exact bx_a33_15 M c13 ghi Y0 d1 c15 x0 x1 hr hw
-        · exact bx_a33_16 M c13 ghi Y0 c15 c12 x0 x1 hr hw
-    · exact bx_a33_17 M glo ghi Y0 c12 d2 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((1/4) : ℚ) : ℝ) with d3 | d3
-  · rcases le_total l (((103/50) : ℚ) : ℝ) with c16 | c16
-    · exact bx_a33_18 M glo c16 Y0 d2 d3 x0 x1 hr hw
-    · rcases le_total (Real.exp (-Y)) (((7/32) : ℚ) : ℝ) with c17 | c17
-      · exact bx_a33_19 M c16 ghi Y0 d2 c17 x0 x1 hr hw
-      · exact bx_a33_20 M c16 ghi Y0 c17 d3 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((3/8) : ℚ) : ℝ) with d4 | d4
-  · rcases le_total l (((103/50) : ℚ) : ℝ) with c18 | c18
-    · exact bx_a33_21 M glo c18 Y0 d3 d4 x0 x1 hr hw
-    · exact bx_a33_22 M c18 ghi Y0 d3 d4 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((1/2) : ℚ) : ℝ) with d5 | d5
-  · exact bx_a33_23 M glo ghi Y0 d4 d5 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((5/8) : ℚ) : ℝ) with d6 | d6
-  · exact bx_a33_24 M glo ghi Y0 d5 d6 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((3/4) : ℚ) : ℝ) with d7 | d7
-  · exact bx_a33_25 M glo ghi Y0 d6 d7 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((7/8) : ℚ) : ℝ) with d8 | d8
-  · exact bx_a33_26 M glo ghi Y0 d7 d8 x0 x1 hr hw
-  exact bx_a33_27 M glo ghi Y0 d8 h1 x0 x1 hr hw
-theorem all_b33 (M : ∀ l : ℝ, (Pg.lo:ℝ) ≤ l → l ≤ (Pg.hi:ℝ) → MsgOk T_b33.msg l) : AllHolds Pg T_b33 := by
-  intro l Y x w1 w2 lo hi Y0 x0 x1 hr hw
-  replace M := M l lo hi
-  have h1 : Real.exp (-Y) ≤ ((1 : ℚ) : ℝ) := by
-    rw [Rat.cast_one]; exact Real.exp_le_one_iff.2 (by linarith)
-  have glo : (((161/100) : ℚ) : ℝ) ≤ l := lo
-  have ghi : l ≤ (((251/100) : ℚ) : ℝ) := hi
-  rcases le_total (Real.exp (-Y)) (((1/16) : ℚ) : ℝ) with d0 | d0
-  · rcases le_total (Real.exp (-Y)) (((1/32) : ℚ) : ℝ) with c1 | c1
-    · rcases le_total (Real.exp (-Y)) (((1/64) : ℚ) : ℝ) with c2 | c2
-      · rcases le_total (Real.exp (-Y)) (((1/128) : ℚ) : ℝ) with c3 | c3
-        · exact bx_b33_0 M glo ghi Y0 c3 x0 x1 hr hw
-        · exact bx_b33_1 M glo ghi Y0 c3 c2 x0 x1 hr hw
-      · exact bx_b33_2 M glo ghi Y0 c2 c1 x0 x1 hr hw
-    · exact bx_b33_3 M glo ghi Y0 c1 d0 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((1/8) : ℚ) : ℝ) with d1 | d1
-  · rcases le_total (Real.exp (-Y)) (((3/32) : ℚ) : ℝ) with c4 | c4
-    · rcases le_total (Real.exp (-Y)) (((5/64) : ℚ) : ℝ) with c5 | c5
-      · exact bx_b33_4 M glo ghi Y0 d0 c5 x0 x1 hr hw
-      · rcases le_total (Real.exp (-Y)) (((11/128) : ℚ) : ℝ) with c6 | c6
-        · exact bx_b33_5 M glo ghi Y0 c5 c6 x0 x1 hr hw
-        · exact bx_b33_6 M glo ghi Y0 c6 c4 x0 x1 hr hw
-    · rcases le_total (Real.exp (-Y)) (((7/64) : ℚ) : ℝ) with c7 | c7
-      · rcases le_total l (((103/50) : ℚ) : ℝ) with c8 | c8
-        · exact bx_b33_7 M glo c8 Y0 c4 c7 x0 x1 hr hw
-        · rcases le_total (Real.exp (-Y)) (((13/128) : ℚ) : ℝ) with c9 | c9
-          · exact bx_b33_8 M c8 ghi Y0 c4 c9 x0 x1 hr hw
-          · exact bx_b33_9 M c8 ghi Y0 c9 c7 x0 x1 hr hw
-      · rcases le_total l (((103/50) : ℚ) : ℝ) with c10 | c10
-        · exact bx_b33_10 M glo c10 Y0 c7 d1 x0 x1 hr hw
-        · rcases le_total (Real.exp (-Y)) (((15/128) : ℚ) : ℝ) with c11 | c11
-          · exact bx_b33_11 M c10 ghi Y0 c7 c11 x0 x1 hr hw
-          · exact bx_b33_12 M c10 ghi Y0 c11 d1 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((3/16) : ℚ) : ℝ) with d2 | d2
-  · rcases le_total (Real.exp (-Y)) (((5/32) : ℚ) : ℝ) with c12 | c12
-    · rcases le_total l (((103/50) : ℚ) : ℝ) with c13 | c13
-      · rcases le_total (Real.exp (-Y)) (((9/64) : ℚ) : ℝ) with c14 | c14
-        · exact bx_b33_13 M glo c13 Y0 d1 c14 x0 x1 hr hw
-        · exact bx_b33_14 M glo c13 Y0 c14 c12 x0 x1 hr hw
-      · rcases le_total (Real.exp (-Y)) (((9/64) : ℚ) : ℝ) with c15 | c15
-        · exact bx_b33_15 M c13 ghi Y0 d1 c15 x0 x1 hr hw
-        · exact bx_b33_16 M c13 ghi Y0 c15 c12 x0 x1 hr hw
-    · rcases le_total l (((103/50) : ℚ) : ℝ) with c16 | c16
-      · exact bx_b33_17 M glo c16 Y0 c12 d2 x0 x1 hr hw
-      · exact bx_b33_18 M c16 ghi Y0 c12 d2 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((1/4) : ℚ) : ℝ) with d3 | d3
-  · rcases le_total l (((103/50) : ℚ) : ℝ) with c17 | c17
-    · exact bx_b33_19 M glo c17 Y0 d2 d3 x0 x1 hr hw
-    · rcases le_total (Real.exp (-Y)) (((7/32) : ℚ) : ℝ) with c18 | c18
-      · exact bx_b33_20 M c17 ghi Y0 d2 c18 x0 x1 hr hw
-      · exact bx_b33_21 M c17 ghi Y0 c18 d3 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((3/8) : ℚ) : ℝ) with d4 | d4
-  · rcases le_total l (((103/50) : ℚ) : ℝ) with c19 | c19
-    · exact bx_b33_22 M glo c19 Y0 d3 d4 x0 x1 hr hw
-    · exact bx_b33_23 M c19 ghi Y0 d3 d4 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((1/2) : ℚ) : ℝ) with d5 | d5
-  · exact bx_b33_24 M glo ghi Y0 d4 d5 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((5/8) : ℚ) : ℝ) with d6 | d6
-  · exact bx_b33_25 M glo ghi Y0 d5 d6 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((3/4) : ℚ) : ℝ) with d7 | d7
-  · exact bx_b33_26 M glo ghi Y0 d6 d7 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((7/8) : ℚ) : ℝ) with d8 | d8
-  · exact bx_b33_27 M glo ghi Y0 d7 d8 x0 x1 hr hw
-  exact bx_b33_28 M glo ghi Y0 d8 h1 x0 x1 hr hw
 theorem all_c24 (M : ∀ l : ℝ, (Pg.lo:ℝ) ≤ l → l ≤ (Pg.hi:ℝ) → MsgOk T_c24.msg l) : AllHolds Pg T_c24 := by
   intro l Y x w1 w2 lo hi Y0 x0 x1 hr hw
   replace M := M l lo hi
@@ -1805,38 +1293,6 @@ theorem all_c24 (M : ∀ l : ℝ, (Pg.lo:ℝ) ≤ l → l ≤ (Pg.hi:ℝ) → Ms
   rcases le_total (Real.exp (-Y)) (((7/8) : ℚ) : ℝ) with d8 | d8
   · exact bx_c24_95 M glo ghi Y0 d7 d8 x0 x1 hr hw
   exact bx_c24_96 M glo ghi Y0 d8 h1 x0 x1 hr hw
-theorem all_r24 (M : ∀ l : ℝ, (Pg.lo:ℝ) ≤ l → l ≤ (Pg.hi:ℝ) → MsgOk T_r24.msg l) : AllHolds Pg T_r24 := by
-  intro l Y x w1 w2 lo hi Y0 x0 x1 hr hw
-  replace M := M l lo hi
-  have h1 : Real.exp (-Y) ≤ ((1 : ℚ) : ℝ) := by
-    rw [Rat.cast_one]; exact Real.exp_le_one_iff.2 (by linarith)
-  have glo : (((161/100) : ℚ) : ℝ) ≤ l := lo
-  have ghi : l ≤ (((251/100) : ℚ) : ℝ) := hi
-  rcases le_total (Real.exp (-Y)) (((1/16) : ℚ) : ℝ) with d0 | d0
-  · rcases le_total (Real.exp (-Y)) (((1/32) : ℚ) : ℝ) with c1 | c1
-    · rcases le_total (Real.exp (-Y)) (((1/64) : ℚ) : ℝ) with c2 | c2
-      · rcases le_total (Real.exp (-Y)) (((1/128) : ℚ) : ℝ) with c3 | c3
-        · exact bx_r24_0 M glo ghi Y0 c3 x0 x1 hr hw
-        · exact bx_r24_1 M glo ghi Y0 c3 c2 x0 x1 hr hw
-      · exact bx_r24_2 M glo ghi Y0 c2 c1 x0 x1 hr hw
-    · exact bx_r24_3 M glo ghi Y0 c1 d0 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((1/8) : ℚ) : ℝ) with d1 | d1
-  · exact bx_r24_4 M glo ghi Y0 d0 d1 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((3/16) : ℚ) : ℝ) with d2 | d2
-  · exact bx_r24_5 M glo ghi Y0 d1 d2 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((1/4) : ℚ) : ℝ) with d3 | d3
-  · exact bx_r24_6 M glo ghi Y0 d2 d3 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((3/8) : ℚ) : ℝ) with d4 | d4
-  · exact bx_r24_7 M glo ghi Y0 d3 d4 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((1/2) : ℚ) : ℝ) with d5 | d5
-  · exact bx_r24_8 M glo ghi Y0 d4 d5 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((5/8) : ℚ) : ℝ) with d6 | d6
-  · exact bx_r24_9 M glo ghi Y0 d5 d6 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((3/4) : ℚ) : ℝ) with d7 | d7
-  · exact bx_r24_10 M glo ghi Y0 d6 d7 x0 x1 hr hw
-  rcases le_total (Real.exp (-Y)) (((7/8) : ℚ) : ℝ) with d8 | d8
-  · exact bx_r24_11 M glo ghi Y0 d7 d8 x0 x1 hr hw
-  exact bx_r24_12 M glo ghi Y0 d8 h1 x0 x1 hr hw
 theorem all_a34 (M : ∀ l : ℝ, (Pg.lo:ℝ) ≤ l → l ≤ (Pg.hi:ℝ) → MsgOk T_a34.msg l) : AllHolds Pg T_a34 := by
   intro l Y x w1 w2 lo hi Y0 x0 x1 hr hw
   replace M := M l lo hi
@@ -2245,26 +1701,16 @@ theorem all_b34 (M : ∀ l : ℝ, (Pg.lo:ℝ) ≤ l → l ≤ (Pg.hi:ℝ) → Ms
   rcases le_total (Real.exp (-Y)) (((7/8) : ℚ) : ℝ) with d8 | d8
   · exact bx_b34_106 M glo ghi Y0 d7 d8 x0 x1 hr hw
   exact bx_b34_107 M glo ghi Y0 d8 h1 x0 x1 hr hw
-theorem conds : Conds Pg d :=
-  { c1a := all_c1a (fun _ a b => msgOk_b sides lohi a b)
-    c1b := all_c1b (fun _ a b => msgOk_b sides lohi a b)
-    c1z := all_c1z (fun _ a b => msgOk_b sides lohi a b)
-    c20 := all_c20 (fun _ a b => msgOk_n sides lohi a b)
-    r20 := all_r20 (fun l _ _ => msgOk_z l)
-    a30 := all_a30 (fun _ a b => msgOk_a sides lohi a b)
-    b30 := all_b30 (fun _ a b => msgOk_a sides lohi a b)
-    c21 := all_c21 (fun _ a b => msgOk_n sides lohi a b)
-    r21 := all_r21 (fun l _ _ => msgOk_z l)
-    a31 := all_a31 (fun _ a b => msgOk_a sides lohi a b)
-    b31 := all_b31 (fun _ a b => msgOk_a sides lohi a b)
-    c23 := all_c23 (fun _ a b => msgOk_n sides lohi a b)
-    r23 := all_r23 (fun l _ _ => msgOk_z l)
-    a33 := all_a33 (fun _ a b => msgOk_a sides lohi a b)
-    b33 := all_b33 (fun _ a b => msgOk_a sides lohi a b)
-    c24 := all_c24 (fun _ a b => msgOk_n sides lohi a b)
-    r24 := all_r24 (fun l _ _ => msgOk_z l)
-    a34 := all_a34 (fun _ a b => msgOk_a sides lohi a b)
-    b34 := all_b34 (fun _ a b => msgOk_a sides lohi a b) }
+theorem conds : Nine Pg d :=
+  { c1a := all_c1a (fun _ a b => ok11_b sides lohi a b)
+    c1b := all_c1b (fun _ a b => ok11_b sides lohi a b)
+    c1z := all_c1z (fun _ a b => ok11_b sides lohi a b)
+    c20 := all_c20 (fun _ a b => ok11_n sides lohi a b)
+    a30 := all_a30 (fun _ a b => ok11_a sides lohi a b)
+    b30 := all_b30 (fun _ a b => ok11_a sides lohi a b)
+    c24 := all_c24 (fun _ a b => ok11_n sides lohi a b)
+    a34 := all_a34 (fun _ a b => ok11_a sides lohi a b)
+    b34 := all_b34 (fun _ a b => ok11_a sides lohi a b) }
 
 lemma Bf_eq (l : ℝ) : Bf Pg l = ((324689:ℝ)/500000) + (l - 2) * (((72309:ℝ)/1000000) + (l - 2) * ((260071:ℝ)/1000000)) - 1 / (4 * (1 + l)) := by
   have e : Pg.B = [(324689/500000), (72309/1000000), (260071/1000000)] := rfl
@@ -2287,7 +1733,7 @@ theorem mixed_window {V : Type} [Fintype V] (G : SimpleGraph V) (hG : G.IsAcycli
     have c : 1 / (4 * (1 + t)) ≤ 1 / 8 := one_div_le_one_div_of_le (by norm_num) (by linarith)
     rw [Bf_eq]
     nlinarith [sq_nonneg (t - 2)]
-  have h := mixed_of_cells (P := Pg) (d := d) sides conds lohi pos (by norm_num [Pg, P0]) G hG hn lo hi A hA
+  have h := mixed_of_nine (P := Pg) (d := d) sides conds lohi pos (by norm_num [Pg, P0]) G hG hn lo hi A hA (highLift h0 h1)
   rwa [Bf_eq] at h
 
 end FPL.Disp.Mixed.Window

@@ -2,7 +2,9 @@
 
 A Lean 4 formalisation of a proof that the independence sequence of every finite forest is strictly log-concave below rank $\lfloor(2\alpha+1)/3\rfloor$.
 
-**The theorem is claimed, not established.** Lean's kernel accepts this proof. No mathematician outside the project has yet reviewed the statement, the written argument or these files.
+**The theorem is claimed, not established.** Lean's kernel accepts this proof. No outside mathematical verdict is on record.
+
+**31 December 2026: cubic edition.** The statement in [Strict.lean](FPL/Strict.lean) is unchanged from [30 December](https://github.com/Xeit-AI-Inc/forest-prefix-log-concavity/tree/d5ace3cb9cbe422808704a34113544cda2ff9385/lean). The proof now compares the two incoming groups before averaging. This reduces the joint estimate to nine families of comparisons per band. A cubic identity proves the separate sign conditions.
 
 ## The theorem
 
@@ -30,7 +32,7 @@ lake exe cache get
 lake build
 ```
 
-`lake exe cache get` downloads a compiled Mathlib. `lake build` then compiles the 252 files here. On our computer (12 cores, 32 GB of memory) that took 74 minutes with six threads, while other work was running. The build prints some style warnings and no errors.
+`lake exe cache get` downloads a compiled Mathlib. `lake build` builds the 245 project modules. Use the checked-in Lean `v4.35.0-rc2` and Mathlib revision `065356127b1dc0016f66b7283ce0ce2c4055aa55`. The 74-minute timing for the preceding release is not a timing for this one.
 
 At the end of `FPL/Strict.lean` Lean prints the axioms the theorem depends on:
 
@@ -42,11 +44,20 @@ These are Lean's three standard axioms. There is no `sorry`, no added axiom and 
 
 ## What we have checked
 
-- **Two builds from an empty folder**, one of them from the files posted here with `lake build`. For that one we used a local copy of Mathlib instead of the download. Both succeeded, and the exported proofs are the same, byte for byte.
-- **A second checker.** The program nanoda, a checker for Lean proofs written independently of Lean, accepted the whole proof with everything it uses from Mathlib: 77,368 theorems. This was done in 192 parts. Each theorem was checked in exactly one part, and the other parts took it as given.
-- **An audit inside the project**, `FPL/Audit.lean`, as described above.
+- **Compilation.** We built the nine-comparison proof from an empty project cache. The cubic change affected three sources; eleven modules were rebuilt. All 245 compiled modules were checked against their source and dependency hashes. The public copy retains the comment edits from the previous release.
+- **A second checker.** NanoDa accepted 70,743 theorem bodies in 81 parts for the cubic version. Each part assumes the statements of bodies outside it, and checks its own interval. The intervals together cover the dependency-ordered export exactly once, without gaps or overlaps. This uses the partition and coverage check as well as the checker. It was not one monolithic run.
+- **Scope.** The export roots were `FPL.theoremS` and `FPL.Bridge.theoremS_strict_ncard`. The 70,773-body control run and the 77,368-body December 30 run are different exports. The project audit separately checks the axioms of the imported declarations.
+- **Publication check.** We recompiled `FPL.Strict` and `FPL.Audit` against the verified compiled dependencies. The audit found only the three standard axioms among 30,621 declarations in the 244 imported modules. The fresh export of the two roots matched the NanoDa-checked stream byte for byte (SHA-256 `6d67f0860812a936d1da68ba2f0323acbad3828dcbad04b9119bb11ecaf844a7`). This was an incremental check, not another clean build or a second NanoDa run.
 
 All of this ran on one computer. A run by somebody else would be welcome.
+
+## Following the joint estimate
+
+1. [JointInputs.lean](FPL/Disp/Mixed/JointInputs.lean) supplies the convexity argument and the root comparison. A group that must be present contributes its fixed fee even as its share tends to zero. A vertex with no incoming mass needs a separate test.
+2. [Nine.lean](FPL/Disp/Mixed/Nine.lean) gives `mixed_of_nine`. The same file proves `printed_side_signs` and transfers the result with `eleven_of_printed`. On the upper band the interpolation is of a quadratic form at a fixed vector, not of its determinant.
+3. [Low.lean](FPL/Disp/Mixed/Low.lean) and [Window.lean](FPL/Disp/Mixed/Window.lean) apply these facts on the closed intervals [1.21, 1.61] and [1.61, 2.51]. Both include the join. There are 130 and 794 cells respectively. Across the two bands, 901 interior and 16 tail cells require four polynomial checks apiece; seven zero-mass cells require one each. The 3,675 checks remain after the sign simplification.
+
+The earlier `FPL.Disp.mixed_of_cond` and `FPL.Disp.Mixed.prices_ok` still compile and appear in the historical list in `Audit.lean`. Neither is a dependency of the strict theorem in this edition.
 
 ## Where things are
 
@@ -66,7 +77,7 @@ The numbers are those of the statements in the written proof. That proof is not 
 | 4.A | products of log-concave sequences | `FPL.product_lemma` |
 | 4.4 | ranks 1 to 5, with the census of trees up to 18 vertices | `FPL.Sparse.rank_le_five_strict` |
 | 4.5 | components with at most two vertices | `FPL.Sparse.logConcave_of_small_components` |
-| 5.L, 5.1, 5.M | the displacement theorem and its two special forms | `FPL.Disp.var_le`, `FPL.Disp.var_two_le`, `FPL.Disp.mixed_of_cond` |
+| 5.L, 5.1, 5.M | the displacement theorem and its two special forms | `FPL.Disp.var_le`, `FPL.Disp.var_two_le`, `FPL.Disp.Mixed.mixed_of_nine` |
 | 5.2, 5.6 | the bounds on displacement and width | `FPL.Disp.theta_le_low`, `FPL.Disp.theta_omega`, `FPL.Disp.mixed_line` |
 | 5.3 | width at low activity | `FPL.Width.var_free_le_mean_free` |
 | 5.4, 5.5 | few coins are exponentially unlikely | `FPL.Vac.vacancy_exp`, `FPL.Vac.vacancy_closed` |
