@@ -1,6 +1,8 @@
 # Forest prefix log-concavity
 
-**Status, 31 December 2026: a complete proof is claimed, not established.** We have a full written argument, and the Lean proof assistant has verified a formal version of it using only Lean's three standard axioms. **The [31 December Lean release](lean/README.md) includes the nine-comparison argument and the cubic identity.** No mathematician outside the project has reviewed the proof yet, so we still treat the problem as open. This page summarises what we have done and where the work stands. The written proof is not posted here yet.
+**Status, 1 January 2027: a complete proof is claimed, not established.** We have a full written argument, and the Lean proof assistant has verified a formal version of it using only Lean's three standard axioms. **The [31 December Lean release](lean/README.md) includes the nine-comparison argument and the cubic identity.** No mathematician outside the project has reviewed the proof yet, so we still treat the problem as open. This page summarises what we have done and where the work stands. The written proof is not posted here yet.
+
+**Research update.** We are testing a shorter explanation of the last step. The [binomial curvature note](research/curvature.md) explains why the same argument might work at several scales. It is separate from the published Lean proof. No part of that proof has been replaced.
 
 ## The problem
 
